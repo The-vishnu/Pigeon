@@ -5,3 +5,33 @@ services:
     ports:
       - "6379:6379"
     restart: unless-stopped
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: pigeon-postgres
+    environment:
+      POSTGRES_USER: pigeon
+      POSTGRES_PASSWORD: pigeon_dev_password
+      POSTGRES_DB: pigeon_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  garage:
+    image: dxflrs/garage:v2.6.0
+    container_name: pigeon-garage
+    ports:
+      - "3900:3900"
+      - "3903:3903"
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  garage_meta:
+  garage_data:
